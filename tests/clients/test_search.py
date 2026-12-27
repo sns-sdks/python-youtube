@@ -1,3 +1,6 @@
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
 import responses
 
 from .base import BaseTestCase
@@ -5,6 +8,17 @@ from .base import BaseTestCase
 
 class TestSearchResource(BaseTestCase):
     RESOURCE = "search"
+
+    @pytest.mark.parametrize(
+        "types", [["video", "channel"], ("video", "channel"), {"video", "channel"}]
+    )
+    def test_list_multiple_types(self, key_cli, types):
+        with responses.RequestsMock() as m:
+            m.add(method="GET", url=self.url, json={"items": []})
+            key_cli.search.list(q="news", type=types, return_json=True)
+
+            params = parse_qs(urlsplit(m.calls[0].request.url).query)
+            assert params["type"] == [",".join(types)]
 
     def test_list(self, helpers, authed_cli, key_cli):
         with responses.RequestsMock() as m:

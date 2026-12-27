@@ -6,7 +6,7 @@ from typing import Optional, Union
 
 from pyyoutube.resources.base_resource import Resource
 from pyyoutube.models import SearchListResponse
-from pyyoutube.utils.params_checker import enf_parts
+from pyyoutube.utils.params_checker import enf_comma_separated, enf_parts
 
 
 class SearchResource(Resource):
@@ -230,7 +230,7 @@ class SearchResource(Resource):
             "relevanceLanguage": relevance_language,
             "safeSearch": safe_search,
             "topicId": topic_id,
-            "type": type,
+            "type": enf_comma_separated(field="type", value=type),
             "videoCaption": video_caption,
             "videoCategoryId": video_category_id,
             "videoDefinition": video_definition,
